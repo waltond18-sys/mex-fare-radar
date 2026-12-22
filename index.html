@@ -103,13 +103,19 @@
     </div>
   </header>
 
-  <nav class="chips" aria-label="Filter deals">
+  <nav class="chips" aria-label="Tabs">
+    <button class="chip active" id="tab-crazy">⚡ Crazy deals (alerts)</button>
+    <button class="chip" id="tab-best">🏆 Best 5 right now</button>
+  </nav>
+
+  <nav class="chips" id="filters" aria-label="Filter deals">
     <button class="chip active" data-filter="all">All deals</button>
     <button class="chip" data-filter="mistake">🚨 Mistake fares</button>
     <button class="chip" data-filter="under200">Under $200</button>
   </nav>
 
   <main id="deals" class="grid" aria-live="polite"></main>
+  <main id="best5" class="grid" style="display:none" aria-live="polite"></main>
 
   <footer>
     <b>How to use:</b> tap a card to open the deal, verify the fare is still
@@ -212,6 +218,46 @@
       render();
     });
   });
+
+  var bestBox = document.getElementById("best5");
+  var tabCrazy = document.getElementById("tab-crazy");
+  var tabBest = document.getElementById("tab-best");
+  var filters = document.getElementById("filters");
+  function showTab(best) {
+    container.style.display = best ? "none" : "";
+    filters.style.display = best ? "none" : "";
+    bestBox.style.display = best ? "" : "none";
+    tabCrazy.classList.toggle("active", !best);
+    tabBest.classList.toggle("active", best);
+    if (best) loadBest();
+  }
+  tabCrazy.addEventListener("click", function () { showTab(false); });
+  tabBest.addEventListener("click", function () { showTab(true); });
+  function loadBest() {
+    bestBox.innerHTML = '<div class="empty"><span class="big">🏆</span>Loading best deals…</div>';
+    fetch("data/best5.json?t=" + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        var list = (data && data.best5) || [];
+        if (!list.length) {
+          bestBox.innerHTML = '<div class="empty"><span class="big">🏆</span><b>No best-5 data yet.</b><br>The robot fills this in on its next check.</div>';
+          return;
+        }
+        bestBox.innerHTML = list.map(function (d, i) {
+          return '<a class="card" href="' + esc(d.link) + '" target="_blank" rel="noopener">' +
+            '<div class="row"><div class="price">#' + (i + 1) + ' ' + esc(d.dest) +
+            ' <small>' + esc(d.code) + '</small></div>' +
+            '<span class="badge cheap">' + esc(d.discount_pct) + '% below typical</span></div>' +
+            '<div class="title">MX$' + Number(d.price_mxn).toLocaleString("en-US") +
+            ' <span style="color:var(--muted)">(~$' + esc(d.price_usd_est) + ' / person)</span></div>' +
+            '<div class="meta"><span class="src">from MEX</span><span>·</span><span>' +
+            esc(d.country) + '</span><span>·</span><span>tap to check live</span></div></a>';
+        }).join("");
+      })
+      .catch(function () {
+        bestBox.innerHTML = '<div class="error"><b>Best 5 failed to load.</b><br>Try again in a minute.</div>';
+      });
+  }
 
   // Cache-bust so the phone always sees the robot's latest finds.
   fetch("data/deals.json?t=" + Date.now())

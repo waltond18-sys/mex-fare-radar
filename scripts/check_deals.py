@@ -40,6 +40,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -48,6 +49,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEALS_FILE = ROOT / "data" / "deals.json"
 SEEN_FILE = ROOT / "data" / "seen.json"
+BEST5_FILE = ROOT / "data" / "best5.json"
 
 FEEDS = [
     ("Fly4Free", "https://www.fly4free.com/feed/"),
@@ -331,7 +333,53 @@ def main():
         if not DEALS_FILE.exists():
             save_json(DEALS_FILE, deals)
         print("[done] no new Mexico City deals this check.")
+    try:
+        update_best5()
+    except Exception as e:
+        print(f"[best5] failed: {e}")
     return 0
+
+
+# --- Best 5 right now (extra tab data; no phone buzzes from this) ---
+BEST_RE = re.compile(
+    r'"destination_city":"([A-Z]{3})","destination_name":"([^"]+)",'
+    r'"country":"([^"]+)","min_price":([0-9.]+),"avg_price":[0-9.]+,'
+    r'"fares":[0-9]+,"discount":([0-9.]+)'
+)
+
+def update_best5():
+    """Scan current MEX fares, save top 5 by % below typical to data/best5.json."""
+    urls = [
+        "https://flycheapclub.com/en/from-mexico-city/reports/",
+        "https://flycheapclub.com/en/from-mexico-city/reports/cheapest-destinations/",
+    ]
+    by_code = {}
+    for u in urls:
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 MEXFareRadar/1.0"})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                body = r.read().decode("utf-8", "ignore")
+        except Exception as e:
+            print(f"[best5] skipped {u}: {e}")
+            continue
+        for code, dest, country, price, disc in BEST_RE.findall(body):
+            price, disc = float(price), float(disc)
+            d = {"dest": dest, "code": code, "country": country,
+                 "price_mxn": price, "price_usd_est": round(price / 17.0),
+                 "discount_pct": round(disc),
+                 "link": "https://www.google.com/travel/flights?q=" +
+                         urllib.parse.quote_plus(f"flights from Mexico City MEX to {dest}")}
+            if code not in by_code or disc > by_code[code]["discount_pct"]:
+                by_code[code] = d
+    if not by_code:
+        print("[best5] no data, keeping previous best5.json")
+        return
+    top = sorted(by_code.values(), key=lambda d: -d["discount_pct"])[:5]
+    BEST5_FILE.parent.mkdir(parents=True, exist_ok=True)
+    BEST5_FILE.write_text(json.dumps(
+        {"updated_at": datetime.now(timezone.utc).isoformat(), "best5": top},
+        indent=2, ensure_ascii=False))
+    print(f"[best5] saved top {len(top)} from {len(by_code)} destinations")
 
 
 if __name__ == "__main__":
