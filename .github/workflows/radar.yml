@@ -1,0 +1,52 @@
+name: MEX Fare Radar
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test buzz to your phone instead of checking deals"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mex-fare-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check deals (and buzz phone if something crazy appears)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ "${{ inputs.test }}" = "true" ]; then
+            python3 scripts/check_deals.py --test
+          else
+            python3 scripts/check_deals.py
+          fi
+
+      - name: Save updated deals back to the repo (only if something changed)
+        run: |
+          git config user.name "mex-fare-radar[bot]"
+          git config user.email "mex-fare-radar[bot]@users.noreply.github.com"
+          git add data/deals.json data/seen.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed - no commit needed."
+          else
+            git commit -m "Radar update: new MEX deals $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          fi
