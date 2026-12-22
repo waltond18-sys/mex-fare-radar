@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "mex-fare-radar[bot]"
           git config user.email "mex-fare-radar[bot]@users.noreply.github.com"
-          git add data/deals.json data/seen.json
+          git add data/deals.json data/seen.json data/best5.json
           if git diff --cached --quiet; then
             echo "Nothing changed - no commit needed."
           else
