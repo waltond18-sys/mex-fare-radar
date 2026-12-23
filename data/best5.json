@@ -1,50 +1,50 @@
 {
-  "updated_at": "2026-12-23T10:34:19.616445+00:00",
+  "updated_at": "2026-12-23T11:20:26.190554+00:00",
   "best5": [
     {
-      "dest": "San Juan",
-      "code": "SJU",
-      "country": "United States",
-      "price_mxn": 5286.0,
-      "price_usd_est": 311,
-      "discount_pct": 47,
-      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+San+Juan"
+      "dest": "Vancouver",
+      "code": "YVR",
+      "country": "Canada",
+      "price_mxn": 5259.0,
+      "price_usd_est": 309,
+      "discount_pct": 51,
+      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Vancouver"
+    },
+    {
+      "dest": "Panama",
+      "code": "PTY",
+      "country": "Panama",
+      "price_mxn": 6414.0,
+      "price_usd_est": 377,
+      "discount_pct": 50,
+      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Panama"
     },
     {
       "dest": "Caracas",
       "code": "CCS",
       "country": "Venezuela",
-      "price_mxn": 10180.0,
-      "price_usd_est": 599,
+      "price_mxn": 9765.0,
+      "price_usd_est": 574,
       "discount_pct": 47,
       "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Caracas"
     },
     {
-      "dest": "Vancouver",
-      "code": "YVR",
-      "country": "Canada",
-      "price_mxn": 5333.0,
-      "price_usd_est": 314,
-      "discount_pct": 47,
-      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Vancouver"
-    },
-    {
-      "dest": "Milan",
-      "code": "MIL",
-      "country": "Italy",
-      "price_mxn": 17420.0,
-      "price_usd_est": 1025,
-      "discount_pct": 43,
-      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Milan"
-    },
-    {
-      "dest": "Boston",
-      "code": "BOS",
+      "dest": "San Juan",
+      "code": "SJU",
       "country": "United States",
-      "price_mxn": 5614.0,
-      "price_usd_est": 330,
-      "discount_pct": 43,
-      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Boston"
+      "price_mxn": 5228.0,
+      "price_usd_est": 308,
+      "discount_pct": 45,
+      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+San+Juan"
+    },
+    {
+      "dest": "Cartagena",
+      "code": "CTG",
+      "country": "Colombia",
+      "price_mxn": 6155.0,
+      "price_usd_est": 362,
+      "discount_pct": 45,
+      "link": "https://www.google.com/travel/flights?q=flights+from+Mexico+City+MEX+to+Cartagena"
     }
   ]
 }
